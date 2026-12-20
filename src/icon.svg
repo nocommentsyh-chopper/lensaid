@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>Lensaid · 光笺</title>
+  <rect width="1024" height="1024" rx="211" fill="#0c302f"/>
+  <g fill="#f9ecd0" transform="translate(1 12)">
+    <path d="M210 224 352 161V595A116 116 0 0 0 468 711H822L747 815H210Z"/>
+    <path d="M371 431Q382 339 420 268Q497 229 586 248Q476 288 371 431Z"/>
+    <path d="M460 362Q530 285 614 257Q696 285 739 357Q629 318 460 362Z"/>
+    <path d="M581 364Q663 352 753 382Q798 471 758 570Q722 450 581 364Z"/>
+    <path d="M665 456Q738 523 747 592Q708 658 629 694Q691 564 665 456Z"/>
+  </g>
+  <circle cx="512" cy="545" r="119" fill="#ff531f"/>
+</svg>

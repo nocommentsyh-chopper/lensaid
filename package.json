@@ -1,0 +1,13 @@
+{
+  "name": "lensaid",
+  "description": "Local-first EXIF photo frames for desktop and mobile, with a standalone offline build.",
+  "license": "MIT",
+  "repository": "github:nocommentsyh-chopper/lensaid",
+  "version": "2.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/serve.mjs",
+    "test": "node --test tests/core.test.cjs"
+  }
+}

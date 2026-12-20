@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="description" content="Lensaid 光笺，在本机给照片批量添加优雅边框，自动读取机型、镜头与拍摄信息。">
+  <meta name="apple-mobile-web-app-title" content="Lensaid 光笺">
+  <meta name="application-name" content="Lensaid 光笺">
+  <title>Lensaid · 光笺｜公开版</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="touch.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <svg class="svg-defs" xmlns="http://www.w3.org/2000/svg"><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 17v4h16v-4"/></symbol><symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5zM12 14v3"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 5-5 4 4 4-6 5 7"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V2m-4 4 4-4 4 4M7 9H4v12h16V9h-3"/></symbol><symbol id="i-aperture" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m14.5 2.4-6 10.4M21.5 8h-12M19 19l-6-10.5M9.5 21.6l6-10.4M2.5 16h12M5 5l6 10.5"/></symbol><symbol id="i-split" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 2v20m0-15H5v10h7" fill="currentColor"/></symbol><symbol id="i-expand" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5"/></symbol><symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 4q0-1 1-1h10q1 0 1 1v17l-6-4-6 4Z"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M3 7h5m4 0h9M3 17h10m4 0h4"/><circle cx="10" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></symbol><symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3l-1 1v1m0 3h.01"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol><symbol id="i-frame" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16h18"/></symbol></svg>
+
+  <header>
+    <div class="brand"><img src="icon.svg" width="36" height="36" alt="">Lensaid<span>光笺</span></div>
+    <span class="privacy"><svg aria-hidden="true"><use href="#i-lock"/></svg>仅在本机处理</span>
+    <button id="helpBtn" aria-label="使用指南"><svg aria-hidden="true"><use href="#i-help"/></svg><span>使用指南</span></button>
+    <button id="importBtn" class="solid"><svg aria-hidden="true"><use href="#i-plus"/></svg>添加照片</button>
+    <input type="file" id="fileInput" multiple accept="image/*,.heic,.heif" hidden>
+  </header>
+  <main>
+    <section class="workspace" aria-label="照片预览">
+      <div class="toolbar">
+        <div><strong id="previewName">远帆</strong><span id="previewCount">示例</span></div>
+        <button id="compareBtn" aria-pressed="false"><svg aria-hidden="true"><use href="#i-split"/></svg><span>查看原图</span></button>
+        <button id="expand" class="icon-button" aria-label="放大预览"><svg aria-hidden="true"><use href="#i-expand"/></svg></button>
+      </div>
+      <div id="dropZone">
+        <canvas id="previewCanvas" aria-label="成片预览"></canvas>
+        <span id="previewPlaceholder">正在准备预览…</span>
+        <div class="drop-overlay"><svg aria-hidden="true"><use href="#i-upload"/></svg>松开以添加照片</div>
+      </div>
+      <div class="caption"><span id="previewSize"></span><span id="selectionStatus"></span></div>
+      <div id="picker" hidden>
+        <div id="strip" aria-label="照片列表"></div>
+        <div class="pick-actions">
+          <button id="selectAllBtn">全选</button><span id="selectionCount"></span>
+          <button id="coverBtn">设为首图</button><button id="sortBtn">按时间排序</button>
+          <button id="removeBtn">移除当前</button><button id="clearBtn">清空</button>
+        </div>
+      </div>
+      <button id="dropHint"><svg aria-hidden="true"><use href="#i-image"/></svg><span>拖入照片，或点击批量添加</span><small>JPG · PNG · HEIC</small></button>
+    </section>
+    <aside>
+      <section class="editing">
+        <div class="heading"><h2>边框样式</h2><button id="openLibrary"><svg aria-hidden="true"><use href="#i-image"/></svg>本地 Logo 库</button><button id="managePresets"><svg aria-hidden="true"><use href="#i-bookmark"/></svg>我的预设</button></div>
+        <div class="style-grid">
+<button class="style-card" data-style="noir" aria-pressed="false"><span><canvas></canvas><b><svg aria-hidden="true"><use href="#i-check"/></svg></b></span>曜石金线</button>
+<button class="style-card" data-style="paper" aria-pressed="false"><span><canvas></canvas><b><svg aria-hidden="true"><use href="#i-check"/></svg></b></span>棉纸装裱</button>
+<button class="style-card" data-style="film" aria-pressed="false"><span><canvas></canvas><b><svg aria-hidden="true"><use href="#i-check"/></svg></b></span>胶片印样</button>
+<button class="style-card" data-style="palette" aria-pressed="false"><span><canvas></canvas><b><svg aria-hidden="true"><use href="#i-check"/></svg></b></span>光影色谱</button>
+<button class="style-card" data-style="classic" aria-pressed="false"><span><canvas></canvas><b><svg aria-hidden="true"><use href="#i-check"/></svg></b></span>经典白边</button>
+<button class="style-card" data-style="gallery" aria-pressed="false"><span><canvas></canvas><b><svg aria-hidden="true"><use href="#i-check"/></svg></b></span>画廊留白</button>
+<button class="style-card" data-style="blur" aria-pressed="false"><span><canvas></canvas><b><svg aria-hidden="true"><use href="#i-check"/></svg></b></span>柔焦氛围</button>
+<button class="style-card" data-style="dark" aria-pressed="false"><span><canvas></canvas><b><svg aria-hidden="true"><use href="#i-check"/></svg></b></span>深色电影</button></div>
+        <details id="layoutEditor">
+          <summary>Logo 与参数排版<span id="layoutLabel"></span><svg aria-hidden="true"><use href="#i-down"/></svg></summary>
+          <div class="design-row"><label for="brandPicker">匹配品牌</label><select id="brandPicker" aria-describedby="logoHint"><option value="">自动识别</option></select></div>
+          <div class="sliders">
+            <label for="logoScale">Logo 大小</label><input id="logoScale" type="range" min="50" max="180" step="5"><output id="logoValue"></output>
+          </div>
+          <div class="design-row"><span>Logo 颜色</span><div id="colors" role="group" aria-label="Logo 颜色">
+            <button data-color="auto">自动</button>
+            <button data-color="#cc0000" aria-label="朱红" style="--swatch:#cc0000"></button>
+            <button data-color="#ffffff" aria-label="白色" style="--swatch:#ffffff"></button>
+            <button data-color="#202124" aria-label="墨黑" style="--swatch:#202124"></button>
+            <button data-color="#c4a267" aria-label="香槟金" style="--swatch:#c4a267"></button>
+            <input type="color" id="logoColor" aria-label="自定义 Logo 颜色" title="自定义颜色">
+          </div></div>
+          <div class="design-row"><span>Logo 位置</span><div id="anchors" role="group" aria-label="Logo 位置"><button data-pos="auto">自动</button><button data-pos="left">左</button><button data-pos="center">中</button><button data-pos="right">右</button><button data-pos="off">隐藏</button></div></div>
+          <div class="design-row"><label for="paramLayout">参数排版</label><select id="paramLayout"><option value="auto">跟随边框</option><option value="split">左右分栏</option><option value="stack">上下叠排</option><option value="line">精简单行</option></select></div>
+          <div class="design-row"><label for="paramOrder">参数顺序</label><select id="paramOrder"><option value="focal">焦距 · 光圈 · 快门 · ISO</option><option value="aperture">光圈 · 快门 · ISO · 焦距</option><option value="shutter">快门 · 光圈 · 焦距 · ISO</option><option value="iso">ISO · 快门 · 光圈 · 焦距</option></select></div>
+          <div class="design-row"><small id="logoHint"></small><button id="resetLayout">恢复样式默认</button></div>
+        </details>
+        <div class="sliders">
+          <label for="margin" id="marginLabel">边框留白</label><input type="range" id="margin" min="2" max="8" step=".5" value="4"><output id="marginValue"></output>
+          <label for="fontScale">文字大小</label><input type="range" id="fontScale" min=".8" max="1.4" step=".1" value="1"><output id="fontValue"></output>
+        </div>
+        <div class="heading"><h2>水印信息</h2><button id="resetSettings">恢复默认</button></div>
+        <details class="metadata">
+          <summary><svg aria-hidden="true"><use href="#i-camera"/></svg><strong id="cameraMeta"></strong><span id="exifBadge"></span><svg aria-hidden="true"><use href="#i-down"/></svg></summary>
+          <div id="paramsMeta"></div><div id="lensMeta"></div>
+        </details>
+        <div class="toggle-grid"><label class="toggle-label"><span>拍摄参数</span><input type="checkbox" id="showParams" checked><span class="switch"></span></label><label class="toggle-label"><span>拍摄时间</span><input type="checkbox" id="showTime" checked><span class="switch"></span></label><label class="toggle-label"><span>地点 / GPS</span><input type="checkbox" id="showLocation"><span class="switch"></span></label><label class="toggle-label"><span>镜头型号</span><input type="checkbox" id="showLens"><span class="switch"></span></label></div>
+          <div class="field" id="locationField" hidden><label for="locationText">统一地点 <span>可留空使用照片 GPS</span></label><input id="locationText" maxlength="80" placeholder="例如：大理 · 洱海"><label class="small-check"><input type="checkbox" id="preciseGps">显示精确坐标（默认只显示约公里级位置）</label></div>
+        <details class="advanced signature"><summary>摄影署名 <span id="signLabel">选填</span><svg aria-hidden="true"><use href="#i-down"/></svg></summary>
+          <div class="field"><input id="signature" aria-label="摄影署名" maxlength="50" placeholder="例如 PHOTO BY YOU" autocomplete="off"></div>
+        </details>
+        <details class="advanced"><summary>补充当前照片信息 <svg aria-hidden="true"><use href="#i-down"/></svg></summary><p class="hint">只影响当前照片；缺失信息不会自动猜测。</p><div class="field"><label for="overrideCamera">相机型号</label><input id="overrideCamera" maxlength="80" placeholder="按照片实际机型填写"></div><div class="field"><label for="overrideTime">拍摄时间</label><input id="overrideTime" maxlength="40" placeholder="例如：2026.10.10 17:30"></div><div class="field"><label for="overrideLocation">当前照片地点</label><input id="overrideLocation" maxlength="80" placeholder="优先于统一地点"></div></details>
+      </section>
+      <div id="exportDock">
+        <section id="exports">
+          <div class="heading"><h2>导出作品</h2><span id="formatHint">JPG · 95%</span><button id="closeExport" class="icon-button" aria-label="关闭"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+          <div class="targets" role="group" aria-label="导出用途">
+            <button data-target="">通用</button>
+            <button data-target="moments">朋友圈</button>
+            <button data-target="rednote">小红书</button>
+          </div>
+          <div class="sheet-stage"><canvas id="sheetPreview" aria-label="导出比例预览"></canvas></div>
+          <div class="options">
+            <label id="sizeLabel" for="exportSize">尺寸</label>
+            <select id="exportSize"><option value="4096">高清 · 长边 4096px</option><option value="2560">分享 · 长边 2560px</option><option value="original">原始像素 + 边框</option></select>
+            <select id="momentsSize">
+                <option value="auto">推荐 · 长边 2560</option>
+                <option value="1440">短边 1440</option>
+                <option value="1080">短边 1080</option>
+              </select>
+            <select id="rednoteSize">
+                <option value="portrait">推荐竖版 · 1440 × 1920</option>
+                <option value="standard">标准竖版 · 1080 × 1440</option>
+                <option value="landscape">横版 · 1920 × 1440</option>
+                <option value="square">方形 · 1440 × 1440</option>
+                <option value="natural">保持加框比例 · 长边 1920</option>
+              </select>
+            <label for="scope">范围</label>
+            <select id="scope"><option value="selected">已选照片</option><option value="current">仅当前照片</option></select>
+            <label id="useShareLabel" for="useShare">保存</label>
+            <select id="useShare"><option value="download">下载文件</option><option value="share">相册 / 系统分享</option></select>
+          </div>
+          <div id="outputInfo" aria-live="polite"></div>
+          <button class="solid" id="exportBtn" disabled><svg aria-hidden="true"><use href="#i-download"/></svg><span>导出作品</span></button>
+          <div id="exportResult" role="status" hidden></div>
+        </section>
+      </div>
+    </aside>
+  </main>
+  <div class="mobile-actions"><button id="mobileImportBtn"><svg aria-hidden="true"><use href="#i-plus"/></svg>添加照片</button><button class="solid" id="mobileExportBtn"><svg aria-hidden="true"><use href="#i-download"/></svg><span>导出设置</span></button></div>
+  <div class="progress" id="progress" hidden><div><span id="progressText"></span><button id="cancelBtn">取消</button></div><progress id="progressBar"></progress></div>
+  <dialog id="exportSheet"></dialog>
+  <dialog id="presetList"><div class="dialog-heading"><h2>我的预设</h2><button id="closeList" class="icon-button" aria-label="关闭"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <div id="presets"></div><p id="presetEmpty">把常用的边框、署名和导出设置保存到这台设备，下次一键套用。</p>
+    <button class="primary-button" id="savePreset"><svg aria-hidden="true"><use href="#i-plus"/></svg>保存当前设置</button>
+  </dialog>
+  <dialog id="zoom"><div class="dialog-heading"><h2>放大预览</h2><button id="closeZoom" class="icon-button" aria-label="关闭"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div><canvas id="large"></canvas></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <dialog id="presetDialog">
+    <form id="presetForm">
+      <div class="dialog-heading"><h2>保存为常用预设</h2><button type="button" id="cancelPreset" class="icon-button" aria-label="关闭"><svg><use href="#i-close"/></svg></button></div>
+      <div class="field"><label for="presetName">预设名称</label><input id="presetName" required maxlength="20" placeholder="例如 旅行风光"></div>
+      <p>在这台设备上保存边框、字号、署名、拍摄信息开关和导出尺寸。套用预设时，地点仍由当前开关控制。</p>
+      <button class="primary-button">保存预设</button>
+    </form>
+  </dialog>
+  <dialog id="saveDialog">
+    <div class="dialog-heading"><h2 id="saveTitle">成片已就绪</h2><button id="closeSave" class="icon-button" aria-label="关闭"><svg><use href="#i-close"/></svg></button></div>
+    <p id="saveHint">点下方按钮，在系统菜单中选择“存储图像”。</p>
+    <div id="saveActions"></div>
+    <div id="saveDownloads"></div>
+  </dialog>
+  <dialog id="logoLibrary" aria-labelledby="libraryTitle">
+    <div id="libraryBody">
+      <div class="dialog-heading"><h2 id="libraryTitle">本地 Logo 管理中心</h2><button id="closeLibrary" class="icon-button" aria-label="关闭"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+      <label for="bindBrand">选择品牌或个人签名</label>
+      <select id="bindBrand"></select>
+      <div id="logoSample"></div>
+      <div class="libraryRow"><button class="primary-button" id="uploadMark">导入 PNG / SVG</button><button id="deleteMark">移除</button></div>
+      <input type="file" hidden id="markFile" accept=".png,.svg,image/png,image/svg+xml">
+      <p id="libraryStatus" role="status"></p>
+      <div id="markLinks"><b>查找素材</b><div class="libraryRow">
+        <a id="searchWeb" rel="noreferrer noopener" target="_blank">搜索品牌官方规范 ↗</a>
+        <a id="searchCommons" rel="noreferrer noopener" target="_blank">搜索共享资源 ↗</a>
+      </div><p>点击才联网，仅搜索品牌名和固定关键词。下载前请核对版权与商标使用条件。</p></div>
+      <div class="libraryRow"><b>已保存</b><span id="libraryCount"></span></div>
+      <div id="savedBrands"></div>
+      <label class="libraryCheck"><input type="checkbox" id="usePersonal">全部照片优先使用个人签名</label>
+      <p>文件仅存于当前浏览器。建议透明背景，最大 4 MB。清理缓存、更换文件路径或设备前请备份。</p>
+      <div class="libraryRow"><button id="backupMarks">导出备份</button><button id="restoreMarks">从备份恢复</button></div>
+      <input type="file" hidden id="backupFile" accept=".json,application/json">
+    </div>
+  </dialog>
+
+  <dialog id="helpDialog">
+    <div class="dialog-heading"><h2>Lensaid 光笺 · 使用指南</h2><button id="closeHelp" class="icon-button" aria-label="关闭"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <h3>选照片</h3><p>添加相机或手机拍摄的原始 JPG，自动读取拍摄信息。支持 PNG 和浏览器可解码的 HEIC。RAW 请先转成 JPG。点击缩略图查看，点角上的圆圈选择或取消选择。手机可以左右滑动预览。</p>
+    <h3>调整边框</h3><p>公开版默认显示品牌文字。「本地 Logo 库」提供品牌搜索、图案绑定、签名、备份和恢复。选择「匹配品牌」可单独修正一张照片。展开“Logo 与参数排版”调整品牌字标和拍摄参数，再到“我的预设”保存。样式应用于整组，机型、时间和地点可逐张补充。地点开启后优先使用手填地名，照片有 GPS 时也可显示坐标。</p>
+    <h3>导出作品</h3><p>选择通用、朋友圈或小红书，再选尺寸及导出范围。通用保留加框比例。朋友圈默认长边 2560 像素，小红书默认 3∶4 竖版，补边保留完整构图。两个平台都会做轻度锐化，上传后仍可能被压缩。</p>
+    <p>下载单张会得到 JPG，多张打包成 ZIP。支持系统分享时可选择“相册 / 系统分享”，点击保存后在系统菜单中选择“存储图像”。每组最多 9 张。</p>
+    <p>原图只在本机处理。导出不保留原始 EXIF 和 HDR，超大照片可能因设备限制缩小。</p>
+  </dialog>
+  <script src="exifr.js"></script><script src="fflate.js"></script><script src="core.js"></script><script src="brand.js"></script><script src="library.js"></script><script src="frames.js"></script><script src="app.js"></script>
+</body>
+</html>
